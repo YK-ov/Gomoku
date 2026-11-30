@@ -10,6 +10,8 @@ import com.example.gomoku.UsersAuthAndStatistics.User;
 import com.example.gomoku.UsersAuthAndStatistics.UserActivity;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Lobby implements MatchListener {
     private List<Match> activeMatches;
@@ -21,48 +23,74 @@ public class Lobby implements MatchListener {
     private ActiveAccountsBoard activeAccountsBoard;
 
     public Lobby() {
-        this.activeMatches = new ArrayList<>();
+        this.activeMatches = new CopyOnWriteArrayList<>();
         this.lobbyChat = new LobbyChat();
         this.activeAccountsBoard = new ActiveAccountsBoard();
 
-        this.matchChats = new HashMap<>();
+        this.matchChats = new ConcurrentHashMap<>();
     }
 
     public void join(Account account) {
-        if (account.getClass() == User.class) {
-            ((User) account).setActivity(UserActivity.InLobby);
+        activeAccountsBoard.add(account);
+        if (account instanceof User user && user.getActivity() != UserActivity.InMatch) {
+            user.setActivity(UserActivity.InLobby);
         }
     }
 
     public void leave(Account account) {
-        if (account.getClass() == User.class) {
-            ((User) account).setActivity(UserActivity.Offline);
+        activeAccountsBoard.remove(account);
+        if (account instanceof User user) {
+            user.setActivity(UserActivity.Offline);
         }
     }
 
     public void onMoveMade(Match match, Move move) {
-        // TODO implement here
-
+        // lobby nie zajmuje sie ruchami
     }
 
     public void onStatusChanged(Match match, MatchStatus status) {
-        // TODO implement here
+        // lobby nie zajmuje sie zmiana statusu partii, tylko wyswietla aktywne partii
 
     }
 
     public void onMatchFinished(Match match, MatchResult result) {
-        // TODO implement here
-
+        unregisterMatch(match);
     }
 
     public MatchChat registerMatch(Match match) {
-        // TODO implement here
-        return null;
+        activeMatches.add(match);
+
+        MatchChat matchChat = new MatchChat(match);
+        matchChats.put(match.getMatchId(), matchChat);
+
+        match.addListener(matchChat);
+        match.addListener(this);
+
+        return matchChat;
     }
 
     public void unregisterMatch(Match match) {
-        // TODO implement here
+        matchChats.remove(match.getMatchId());
 
+        activeMatches.remove(match);
+    }
+
+    public LobbyChat getLobbyChat() {
+        return lobbyChat;
+    }
+
+    public ActiveAccountsBoard getActiveAccountsBoard() {
+        return activeAccountsBoard;
+    }
+
+    MatchChat getMatchChat(String matchId){
+        for (Map.Entry<String, MatchChat> entry: matchChats.entrySet()){
+            if (entry.getKey().equals(matchId)){
+                return entry.getValue();
+            }
+        }
+
+        return null;
     }
 
 }

@@ -3,6 +3,7 @@ package com.example.gomoku.LobbyAndChats;
 import com.example.gomoku.UsersAuthAndStatistics.Account;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ActiveAccountsBoard {
 
@@ -22,7 +23,15 @@ public class ActiveAccountsBoard {
      * 
      */
     public ActiveAccountsBoard() {
-        this.accountOnlineList = new ArrayList<>();
+        this.accountOnlineList = new CopyOnWriteArrayList<>();
+    }
+
+    void add(Account account){
+        accountOnlineList.add(account);
+    }
+
+    void remove(Account account){
+        accountOnlineList.remove(account);
     }
 
     /**
