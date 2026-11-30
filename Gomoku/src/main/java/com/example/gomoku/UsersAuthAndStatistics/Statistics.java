@@ -3,9 +3,6 @@ package com.example.gomoku.UsersAuthAndStatistics;
 import jakarta.persistence.*;
 import lombok.*;
 
-/**
- * 
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,53 +22,26 @@ public class Statistics {
     @JoinColumn(name = "account_id")
     private Account account;
 
-    /**
-     * 
-     */
     private int wins;
 
-    /**
-     * 
-     */
     private int losses;
 
-    /**
-     * 
-     */
     private int rating;
 
-
-
-    /**
-     * @param account
-     */
     public Statistics(Account account) {
         this.account = account;
     }
 
-    /**
-     * @param ratingChange 
-     * @return
-     */
     public void recordWin(int ratingChange) {
         this.rating = this.rating + ratingChange;
 
     }
 
-    /**
-     * @param ratingChange 
-     * @return
-     */
     public void recordLoss(int ratingChange) {
         this.rating = this.rating - ratingChange;
     }
 
-    /**
-     * @param ratingChange 
-     * @return
-     */
     public void recordDraw(int ratingChange) {
         this.rating = this.rating + ratingChange;
     }
-
 }

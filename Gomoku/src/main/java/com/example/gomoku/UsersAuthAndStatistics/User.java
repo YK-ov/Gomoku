@@ -2,12 +2,8 @@ package com.example.gomoku.UsersAuthAndStatistics;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import lombok.*;
 
-/**
- * 
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,16 +15,8 @@ import lombok.*;
 public class User extends Account {
     private UserState state;
 
-    /**
-     * 
-     */
     private UserActivity activity;
 
-
-    /**
-     * @param nickName 
-     * @param hashedPassword
-     */
     public User(String nickName, String hashedPassword) {
         super(nickName, hashedPassword);
 
@@ -36,17 +24,10 @@ public class User extends Account {
         this.state = UserState.Active;
     }
 
-    /**
-     * @param newActivity 
-     * @return
-     */
     public void updateActivity(UserActivity newActivity) {
         this.activity = newActivity;
     }
 
-    /**
-     * @return
-     */
     public boolean canLogin() {
         if (state == UserState.Active){
             return true;
@@ -54,9 +35,4 @@ public class User extends Account {
 
         return false;
     }
-
-    /**
-     * @return
-     */
-    //public abstract boolean canLogin();
 }

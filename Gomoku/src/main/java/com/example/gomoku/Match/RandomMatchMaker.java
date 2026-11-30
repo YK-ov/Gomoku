@@ -13,7 +13,7 @@ import java.util.*;
 /**
  * 
  */
-//@Component
+@Component
 public class RandomMatchMaker {
     private Queue currentQueue;
     private SpectateManager spectateManager;

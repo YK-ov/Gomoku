@@ -59,34 +59,38 @@ public abstract class Match {
     }
 
     public MoveResult submitMove(Player player, Move move) {
-//        if (currentTurn != player.getColor()) {
-//            return MoveResult.NotYourTurn;
-//        }
-//
-//        if (!board.isValidMove(move)){
-//            return MoveResult.Illegal;
-//        }
-//
-//        if (!board.isLegal(move)) {
-//            return MoveResult.Illegal;
-//        }
-//
-//        moveHistory.add(move);
-//
-//        if (board.hasFiveInRow(move)) {
-//            return MoveResult.MatchOver;
-//        }
-//
-//        return MoveResult.Accepted;
-        return null;
+        if (currentTurn != player.getColor()) {
+            return MoveResult.NotYourTurn;
+        }
+
+        if (!board.isValidMove(move)){
+            return MoveResult.Illegal;
+        }
+
+        if (!board.isLegal(move)) {
+            return MoveResult.Illegal;
+        }
+
+        moveHistory.add(move);
+
+        if (board.hasFiveInRow(move)) {
+            return MoveResult.MatchOver;
+        }
+
+        return MoveResult.Accepted;
     }
 
-    /**
-     * @param result 
-     * @return
-     */
     public void finish(MatchResult result) {
-        // TODO implement here
+        endedAt = LocalDateTime.now();
+        status = MatchStatus.Finished;
+
+        this.result = result;
+
+        if (result == MatchResult.NoResult){
+            for ()
+        }
+
+        endReason = MatchEndReason.
 
     }
 
