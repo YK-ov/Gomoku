@@ -2,43 +2,55 @@ package com.example.gomoku.LobbyAndChats;
 
 import com.example.gomoku.UsersAuthAndStatistics.Account;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.TemporalAmount;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ActiveAccountsBoard {
+    private Map<Account, Instant> accountsLastSeen;
+    Duration limit;
 
-//    /**
-//     * Default constructor
-//     */
-//    public ActiveAccountsBoard() {
-//    }
-//
-//    /**
-//     *
-//     */
-    private List<Account> accountOnlineList;
-
-
-    /**
-     * 
-     */
     public ActiveAccountsBoard() {
-        this.accountOnlineList = new CopyOnWriteArrayList<>();
+        this.accountsLastSeen = new ConcurrentHashMap<>();
+        limit = Duration.ofSeconds(30);
     }
 
     void add(Account account){
-        accountOnlineList.add(account);
+        accountsLastSeen.put(account, Instant.now());
     }
 
     void remove(Account account){
-        accountOnlineList.remove(account);
+        accountsLastSeen.remove(account);
     }
 
-    /**
-     * @return
-     */
-    public void refresh() {
+    void markSeen(Account account){
+        Instant now = Instant.now();
 
+        accountsLastSeen.computeIfPresent(account, (key, val) -> now);
+    }
+
+    public Map<Account, Instant> getAccountsLastSeen() {
+        return Map.copyOf(accountsLastSeen);
+    }
+
+    public List<Account> refresh() {
+        Instant now = Instant.now();
+        List<Account> toRemove = new CopyOnWriteArrayList<>();
+
+        for (Map.Entry<Account, Instant> entry: accountsLastSeen.entrySet()){
+            Instant lastSeenTime = entry.getValue();
+
+            Instant limitedTime = lastSeenTime.plusSeconds(limit.toSeconds());
+
+            if (limitedTime.isBefore(now)){
+                toRemove.add(entry.getKey());
+            }
+        }
+
+        return toRemove;
     }
 
 }
