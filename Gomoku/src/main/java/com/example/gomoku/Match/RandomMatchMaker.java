@@ -10,9 +10,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
-/**
- * 
- */
 @Component
 public class RandomMatchMaker {
     private Queue currentQueue;

@@ -8,7 +8,7 @@ import com.example.gomoku.UsersAuthAndStatistics.User;
 import java.time.Duration;
 
 public class HumanMatch extends Match {
-    private RatingCalculator ratingCalculator;
+    private final RatingCalculator ratingCalculator;
 
     public HumanMatch(Duration timePerRound, boolean isRated, User firstUser, User secondUser, ColorType firstColor, ColorType secondColor, SpectateManager sM, RatingCalculator rT) {
         super(timePerRound, isRated, sM);
@@ -22,25 +22,26 @@ public class HumanMatch extends Match {
         this.ratingCalculator = rT;
     }
 
+    @Override
     protected int applyRatings(MatchResult result) {
         User whiteUser = null;
         User blackUser = null;
 
-        for (int i = 0; i < super.getPlayersInMatch().size(); i++){
-            if (super.getPlayersInMatch().get(i).getColor() == ColorType.White){
-                whiteUser = ((HumanPlayer) getPlayersInMatch().get(i)).getUser();
+        for (Player player: getPlayersInMatch()){
+            if (player.getColor() == ColorType.White){
+                whiteUser = ((HumanPlayer) player).getUser();
             }
-            else if (super.getPlayersInMatch().get(i).getColor() == ColorType.Black){
-                blackUser = ((HumanPlayer) getPlayersInMatch().get(i)).getUser();
+            else if (player.getColor() == ColorType.Black){
+                blackUser = ((HumanPlayer) player).getUser();
             }
         }
 
         return ratingCalculator.updateRatings(whiteUser, blackUser, result);
     }
 
+    @Override
     protected void afterMove() {
-        // TODO implement here
-
+        // afterMove() sluzy wylacznie do klasy ComputerMatch
     }
 
 }

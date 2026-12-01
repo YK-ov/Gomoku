@@ -2,13 +2,10 @@ package com.example.gomoku.Match;
 
 import com.example.gomoku.UsersAuthAndStatistics.User;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
-/**
- * 
- */
+
 public class Queue {
     private LinkedHashMap<User, Instant> currentlyInQueue;
 
