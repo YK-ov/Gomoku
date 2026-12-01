@@ -20,7 +20,7 @@ public abstract class Match {
 
     private List<Player> playersInMatch;
 
-    private volatile MatchStatus status;
+    private volatile MatchStatus status = MatchStatus.NotStarted;
 
     private ColorType currentTurn;
 
@@ -34,7 +34,7 @@ public abstract class Match {
 
     private MatchEndReason endReason;
 
-    private int maxMissedTurns;
+    private int maxMissedTurns = 3;
 
     private Board board;
 
@@ -138,7 +138,7 @@ public abstract class Match {
 
     public synchronized void finish(MatchResult result) {
         if (status == MatchStatus.NotStarted || status == MatchStatus.Finished || status == MatchStatus.Aborted) {
-
+            return;
         }
 
         endedAt = LocalDateTime.now();
@@ -146,40 +146,62 @@ public abstract class Match {
 
         this.result = result;
 
-        if (result == MatchResult.NoResult){
-            int skippedWhiteCounter = 0;
-            int skippedBlackCounter = 0;
-
-            for (Move move : moveHistory) {
-                if (move.getColor() == ColorType.White) {
-                    if (skippedWhiteCounter == maxMissedTurns){
-                        endReason = MatchEndReason.Timeout;
-
-                        break;
-                    }
-
-                    if (move.getXCoordinate() == 0 && move.getYCoordinate() == 0){
-                        skippedWhiteCounter++;
-                    }
-                }
-                else {
-                    if (skippedBlackCounter == maxMissedTurns){
-                        endReason = MatchEndReason.Timeout;
-
-                        break;
-                    }
-
-                    if (move.getXCoordinate() == 0 && move.getYCoordinate() == 0){
-                        skippedBlackCounter++;
-                    }
-                }
+        if (endReason == null){
+            if (result == MatchResult.NoResult){
+                endReason = MatchEndReason.Kicked;
             }
-
-
+            else {
+                endReason = MatchEndReason.Normal;
+            }
         }
 
-        playersInMatch.remove(0);
-        playersInMatch.remove(1);
+        int ratingChange = 0;
+
+        if (isRated && result != MatchResult.NoResult){
+            ratingChange = applyRatings(result);
+        }
+
+        User blackUser = null;
+        User whiteUser = null;
+
+        for (Player player : playersInMatch) {
+            if (player instanceof HumanPlayer humanPlayer){
+                if (humanPlayer.getColor() == ColorType.White){
+                    whiteUser = humanPlayer.getUser();
+                }
+                else if (humanPlayer.getColor() == ColorType.Black){
+                    blackUser = humanPlayer.getUser();
+                }
+
+            }
+        }
+
+        matchRecord = null;
+
+        if (result == MatchResult.WhiteWon){
+            matchRecord = new MatchRecord(matchId, whiteUser, blackUser, result, isRated, ratingChange, -ratingChange,
+                    List.copyOf(moveHistory), startedAt, endedAt, endReason);
+        }
+        else if (result == MatchResult.BlackWon){
+            matchRecord = new MatchRecord(matchId, whiteUser, blackUser, result, isRated, -ratingChange, ratingChange,
+                    List.copyOf(moveHistory), startedAt, endedAt, endReason);
+        }
+        else if (result == MatchResult.Draw){
+            matchRecord = new MatchRecord(matchId, whiteUser, blackUser, result, isRated, 0, 0,
+                    List.copyOf(moveHistory), startedAt, endedAt, endReason);
+        }
+        else if (result == MatchResult.NoResult){
+            matchRecord = new MatchRecord(matchId, whiteUser, blackUser, result, isRated, 0, 0,
+                    List.copyOf(moveHistory), startedAt, endedAt, endReason);
+        }
+
+        for (MatchListener listener : listeners) {
+            try {
+                listener.onMatchFinished(this, result);
+            } catch (Exception e) {
+                // TODO dodac loggera
+            }
+        }
 
     }
 
@@ -223,8 +245,12 @@ public abstract class Match {
 
     }
 
-    public void handleReconnect(Player player) {
+    public synchronized void handleReconnect(Player player) {
         checkTimer();
+
+        if (status != MatchStatus.PausedByDisconnect || player != disconnectedPlayer){
+            return;
+        }
 
         disconnectedPlayer = null;
         reconnectDeadline = null;
@@ -259,33 +285,26 @@ public abstract class Match {
     }
 
     public Player getCurrentPlayer() {
-        Player firstPlayer = playersInMatch.getFirst();
-        Player secondPlayer = playersInMatch.get(1);
-
-        if (firstPlayer.getColor() == currentTurn){
-            return firstPlayer;
-        }
-        else {
-            return secondPlayer;
-        }
-
-    }
-
-    public Player getPlayerByUser(User user) {
-        Player firstPlayer = playersInMatch.getFirst();
-        Player secondPlayer = playersInMatch.get(1);
-
-        if (firstPlayer instanceof HumanPlayer humanPlayer && humanPlayer.getUser().equals(user)) {
-            return firstPlayer;
-        }
-        else if (secondPlayer instanceof HumanPlayer humanPlayer && humanPlayer.getUser().equals(user)) {
-            return secondPlayer;
+        for (Player player: playersInMatch) {
+            if (player.getColor() == currentTurn){
+                return player;
+            }
         }
 
         return null;
     }
 
-    public void switchTurn(Player player) {
+    public Player getPlayerByUser(User user) {
+        for (Player player: playersInMatch) {
+            if (player instanceof HumanPlayer humanPlayer && humanPlayer.getUser().equals(user)){
+                return player;
+            }
+        }
+
+        return null;
+    }
+
+    public synchronized void switchTurn(Player player) {
         Player firstPlayer = playersInMatch.getFirst();
         Player secondPlayer = playersInMatch.get(1);
 
@@ -304,12 +323,12 @@ public abstract class Match {
 
     protected abstract void afterMove();
 
-    public void checkTimer() {
+    public synchronized void checkTimer() {
         if (status == MatchStatus.PausedByDisconnect){
             if (Instant.now().isAfter(reconnectDeadline)){
                 endReason = MatchEndReason.Disconnect;
 
-                if (currentTurn == ColorType.White){
+                if (disconnectedPlayer.getColor() == ColorType.White){
                     finish(MatchResult.BlackWon);
                 }
                 else {
@@ -333,13 +352,11 @@ public abstract class Match {
             if (missedWhiteTurns >= maxMissedTurns){
                 endReason = MatchEndReason.Timeout;
 
-                status = MatchStatus.Finished;
                 finish(MatchResult.BlackWon);
             }
             else if (missedBlackTurns >= maxMissedTurns){
                 endReason = MatchEndReason.Timeout;
 
-                status = MatchStatus.Finished;
                 finish(MatchResult.WhiteWon);
             }
         }
@@ -347,7 +364,7 @@ public abstract class Match {
         skipTurn();
     }
 
-    public void skipTurn() {
+    public synchronized void skipTurn() {
         if (status != MatchStatus.InProgress){
             return;
         }
@@ -400,7 +417,7 @@ public abstract class Match {
         playersInMatch.add(player);
     }
 
-    public List<Move> getMoveHistory() {
+    public synchronized List<Move> getMoveHistory() {
         return List.copyOf(moveHistory);
     }
 
