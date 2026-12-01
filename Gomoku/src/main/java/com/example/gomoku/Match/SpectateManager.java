@@ -8,12 +8,15 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Logger;
 
 @Component
 public class SpectateManager implements MatchListener{
     private Map<String, Map<Admin, MatchListener>> spectators;
 
     private Map<String, Match> activeMatches;
+
+    private static final Logger LOGGER = Logger.getLogger(SpectateManager.class.getName());  // nie ma na diagramie, szczegol implementacyjny
 
     public SpectateManager() {
         this.spectators = new ConcurrentHashMap<>();
@@ -51,12 +54,12 @@ public class SpectateManager implements MatchListener{
         Map<Admin, MatchListener> watchers = spectators.get(match.getMatchId());
 
         if (watchers != null) {
-            try {
-                for (MatchListener listener : spectators.get(match.getMatchId()).values()) {
+            for (MatchListener listener : watchers.values()) {
+                try {
                     listener.onMoveMade(match, move);
+                } catch (Exception e) {
+                    LOGGER.severe("Listener rzucił wyjątek podczas partii" + match.getMatchId() + e);
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }
@@ -66,12 +69,12 @@ public class SpectateManager implements MatchListener{
         Map<Admin, MatchListener> watchers = spectators.get(match.getMatchId());
 
         if (watchers != null) {
-            try {
-                for (MatchListener listener : spectators.get(match.getMatchId()).values()) {
+            for (MatchListener listener : spectators.get(match.getMatchId()).values()) {
+                try {
                     listener.onStatusChanged(match, status);
+                } catch (Exception e) {
+                    LOGGER.severe("Listener rzucił wyjątek podczas partii" + match.getMatchId() + e);
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }
@@ -85,7 +88,7 @@ public class SpectateManager implements MatchListener{
                 try {
                     listener.onMatchFinished(match, result);
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    LOGGER.severe("Listener rzucił wyjątek podczas partii" + match.getMatchId() + e);
                 }
             }
         }
