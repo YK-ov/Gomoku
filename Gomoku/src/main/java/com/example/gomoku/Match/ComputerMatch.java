@@ -3,6 +3,7 @@ package com.example.gomoku.Match;
 import com.example.gomoku.AI.Difficulty;
 import com.example.gomoku.GameCore.ColorType;
 import com.example.gomoku.GameCore.MatchResult;
+import com.example.gomoku.GameCore.Move;
 import com.example.gomoku.UsersAuthAndStatistics.User;
 
 import java.time.Duration;
@@ -23,8 +24,18 @@ public class ComputerMatch extends Match {
         return 0;  // mecz z kompterem nie zmienia ratingu
     }
 
+    @Override
     protected void afterMove() {
-        // TODO implement here
+        if (getStatus() != MatchStatus.InProgress){
+            return;
+        }
+
+        Player currentPlayer = getCurrentPlayer();
+
+        if (currentPlayer instanceof ComputerPlayer computerPlayer){
+            Move move = computerPlayer.chooseMove(getBoard());
+            submitMove(computerPlayer, move);
+        }
 
     }
 }
