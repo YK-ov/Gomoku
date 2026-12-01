@@ -9,26 +9,14 @@ import lombok.*;
 @Getter
 @Setter
 
-/**
- * 
- */
 public class HumanPlayer extends Player {
     private User user;
 
-    /**
-     * @param color 
-     * @param user
-     */
     public HumanPlayer(ColorType color, User user) {
         super(color);
         this.user = user;
     }
 
-    /**
-     * @param x 
-     * @param y 
-     * @return
-     */
     public Move makeMove(int x, int y) {
         return new Move(x, y, super.getColor());
     }

@@ -10,21 +10,10 @@ import lombok.*;
 @Getter
 @Setter
 
-/**
- * 
- */
 public class ComputerPlayer extends Player {
     private Difficulty difficulty;
-
-    /**
-     * 
-     */
     private MoveStrategy strategy;
 
-    /**
-     * @param color 
-     * @param difficulty
-     */
     public ComputerPlayer(ColorType color, Difficulty difficulty) {
         super(color);
 
@@ -32,17 +21,10 @@ public class ComputerPlayer extends Player {
         addStrategyBasedOnDifficulty();
     }
 
-    /**
-     * @param board 
-     * @return
-     */
     public Move chooseMove(Board board) {
         return strategy.chooseMove(board, super.getColor());
     }
 
-    /**
-     * @return
-     */
     private void addStrategyBasedOnDifficulty() {
         if (difficulty == Difficulty.Easy){
             this.strategy = new RandomStrategy();

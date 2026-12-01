@@ -6,38 +6,13 @@ import com.example.gomoku.UsersAuthAndStatistics.User;
 
 import java.time.Duration;
 
-/**
- * 
- */
 public class ComputerMatchMaker {
-
-    /**
-     * Default constructor
-     */
-    public ComputerMatchMaker() {
-    }
-
-    /**
-     * 
-     */
     private SpectateManager spectateManager;
 
-
-    /**
-     * @param spectateManager
-     */
     public ComputerMatchMaker(SpectateManager spectateManager) {
         this.spectateManager = spectateManager;
     }
 
-    /**
-     * @param isRated 
-     * @param user 
-     * @param userColor 
-     * @param difficulty 
-     * @param sM 
-     * @return
-     */
     public ComputerMatch startComputerMatch(boolean isRated, User user, ColorType userColor, Difficulty difficulty, SpectateManager sM) {
         isRated = false;
         ColorType computerColor = null;
@@ -54,9 +29,6 @@ public class ComputerMatchMaker {
         return new ComputerMatch(timePerRound, isRated, user, userColor, computerColor, difficulty, sM);
     }
 
-    /**
-     * @return
-     */
     public ColorType randomizeColor() {
         int randomNum = (int)(Math.random() * 2);
         ColorType playerColor = null;
@@ -71,10 +43,6 @@ public class ComputerMatchMaker {
         return playerColor;
     }
 
-    /**
-     * @param difficulty 
-     * @return
-     */
     public Duration timePerRoundFor(Difficulty difficulty) {
         Duration timePerRound = null;
 
