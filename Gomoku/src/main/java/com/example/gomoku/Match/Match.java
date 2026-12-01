@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.logging.Logger;
 
 import lombok.*;
 
@@ -58,6 +59,8 @@ public abstract class Match {
 
     private static int BOARD_SIZE = 1000;
 
+    private static final Logger LOGGER = Logger.getLogger(Match.class.getName());  // nie ma na diagramie, szczegol implementacyjny
+
     public Match(Duration timePerRound, boolean isRated, SpectateManager sMr) {
         this.board = new Board(BOARD_SIZE);
         this.playersInMatch = new CopyOnWriteArrayList<>();
@@ -105,7 +108,7 @@ public abstract class Match {
             try {
                 listener.onMoveMade(this, move);
             } catch (Exception e) {
-                // TODO dodac loggera
+                LOGGER.severe("Listener rzucił wyjątek podczas partii " + matchId + e);
             }
         }
 
@@ -199,7 +202,7 @@ public abstract class Match {
             try {
                 listener.onMatchFinished(this, result);
             } catch (Exception e) {
-                // TODO dodac loggera
+                LOGGER.severe("Listener rzucił wyjątek podczas partii " + matchId + e);
             }
         }
 
@@ -239,7 +242,7 @@ public abstract class Match {
                 listener.onStatusChanged(this, MatchStatus.PausedByDisconnect);
             }
             catch (Exception e) {
-                // TODO dodac loggera
+                LOGGER.severe("Listener rzucił wyjątek podczas partii " + matchId + e);
             }
         }
 
@@ -262,7 +265,7 @@ public abstract class Match {
             try {
                 listener.onStatusChanged(this, MatchStatus.InProgress);
             } catch (Exception e) {
-                // TODO dodac loggera
+                LOGGER.severe("Listener rzucił wyjątek podczas partii " + matchId + e);
             }
         }
 
@@ -398,7 +401,7 @@ public abstract class Match {
             try {
                 listener.onStatusChanged(this, MatchStatus.InProgress);
             } catch (Exception e){
-                // TODO dodac loggera
+                LOGGER.severe("Listener rzucił wyjątek podczas partii " + matchId + e);
             }
         }
 
