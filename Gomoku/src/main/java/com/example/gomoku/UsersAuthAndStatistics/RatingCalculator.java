@@ -18,7 +18,7 @@ public class RatingCalculator {
             leaderboard.getStatisticsOf(blackAccount).recordDraw(0);
         }
         else if (result == MatchResult.WhiteWon){
-            //leaderboard.getStatisticsOf(whiteAccount).recordWin();
+            // TODO dokonczyc metode
         }
 
         return 0;

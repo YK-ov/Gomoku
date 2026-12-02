@@ -60,7 +60,7 @@ public class Board {
 
         }
 
-
+        // TODO dokonczyc metode
 
         return false;
     }
