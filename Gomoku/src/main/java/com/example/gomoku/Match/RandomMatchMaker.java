@@ -10,7 +10,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
-@Component
+//@Component
 public class RandomMatchMaker {
     private Queue currentQueue;
     private SpectateManager spectateManager;

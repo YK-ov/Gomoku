@@ -1,8 +1,5 @@
 package com.example.gomoku.LobbyAndChats;
 
-/**
- * 
- */
 public enum InviteStatus {
     Declined,
     Accepted,
