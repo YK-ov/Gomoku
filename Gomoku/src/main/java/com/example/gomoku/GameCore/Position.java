@@ -1,5 +1,11 @@
 package com.example.gomoku.GameCore;
 
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+
+@Getter
+@EqualsAndHashCode
+
 public class Position {
     private int xCoordinate;
     private int yCoordinate;

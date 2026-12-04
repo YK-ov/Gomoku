@@ -13,11 +13,14 @@ public class Board {
     }
 
     public boolean isValidMove(Move move) {
-        if (move.getXCoordinate() == 0 || move.getXCoordinate() >= size){
+        int xCoordinate = move.getPosition().getXCoordinate();
+        int yCoordinate = move.getPosition().getYCoordinate();
+
+        if (xCoordinate == 0 || xCoordinate >= size){
             return false;
         }
 
-        if (move.getYCoordinate() == 0 || move.getYCoordinate() >= size){
+        if (yCoordinate == 0 || yCoordinate >= size){
             return false;
         }
 
@@ -25,7 +28,10 @@ public class Board {
     }
 
     public boolean isLegal(Move move) {
-        if (stones.containsKey(new Position(move.getXCoordinate(), move.getYCoordinate()))) {
+        int xCoordinate = move.getPosition().getXCoordinate();
+        int yCoordinate = move.getPosition().getYCoordinate();
+
+        if (stones.containsKey(new Position(xCoordinate, yCoordinate))) {
             return false;
         }
 
@@ -33,8 +39,11 @@ public class Board {
     }
 
     public void placeMove(Move move) {
+        int xCoordinate = move.getPosition().getXCoordinate();
+        int yCoordinate = move.getPosition().getYCoordinate();
+
         if (isValidMove(move) && isLegal(move)) {
-            stones.put(new Position(move.getXCoordinate(), move.getYCoordinate()), move.getColor());
+            stones.put(new Position(xCoordinate, yCoordinate), move.getColor());
         }
         else {
             throw new IllegalArgumentException("Niepoprawny ruch");
@@ -43,7 +52,10 @@ public class Board {
     }
 
     public void undoMove(Move move) {
-        Position position = new Position(move.getXCoordinate(), move.getYCoordinate());
+        int xCoordinate = move.getPosition().getXCoordinate();
+        int yCoordinate = move.getPosition().getYCoordinate();
+
+        Position position = new Position(xCoordinate, yCoordinate);
         ColorType color = stones.get(position);
 
         if (color != null && stones.containsKey(position) && color.equals(move.getColor())) {
@@ -59,6 +71,9 @@ public class Board {
             throw new IllegalStateException("Nie było wystarczająco dużo ruchów, żeby ten ruch był końcowy");
         }
 
+        int xCoordinate = lastMove.getPosition().getXCoordinate();
+        int yCoordinate = lastMove.getPosition().getYCoordinate();
+
         int yUpCounter = 0;
         int yDownCounter = 0;
         boolean keepCountingUp = true;
@@ -66,8 +81,8 @@ public class Board {
 
 
         for (int i = 1; i < 5; i++) {
-            Position positionToCheckUp = new Position(lastMove.getXCoordinate(), lastMove.getYCoordinate() + i);
-            Position positionToCheckDown = new Position(lastMove.getXCoordinate(), lastMove.getYCoordinate() - i);
+            Position positionToCheckUp = new Position(xCoordinate, yCoordinate + i);
+            Position positionToCheckDown = new Position(xCoordinate, yCoordinate - i);
 
             ColorType up = stones.get(positionToCheckUp);
             ColorType down = stones.get(positionToCheckDown);
@@ -104,8 +119,8 @@ public class Board {
         boolean keepCountingRight = true;
 
         for (int i = 1; i < 5; i++) {
-            Position positionToCheckLeft = new Position(lastMove.getXCoordinate() - i, lastMove.getYCoordinate());
-            Position positionToCheckRight = new Position(lastMove.getXCoordinate() + i, lastMove.getYCoordinate());
+            Position positionToCheckLeft = new Position(xCoordinate - i, yCoordinate);
+            Position positionToCheckRight = new Position(xCoordinate + i, yCoordinate);
 
             ColorType left = stones.get(positionToCheckLeft);
             ColorType right = stones.get(positionToCheckRight);
@@ -142,8 +157,8 @@ public class Board {
         boolean keepCountingRightUp = true;
 
         for (int i = 1; i < 5; i++){
-            Position positionToCheckLeftDown = new Position(lastMove.getXCoordinate() - i, lastMove.getYCoordinate() - i);
-            Position positionToCheckRightUp = new Position(lastMove.getXCoordinate() + i, lastMove.getYCoordinate() + i);
+            Position positionToCheckLeftDown = new Position(xCoordinate - i, yCoordinate - i);
+            Position positionToCheckRightUp = new Position(xCoordinate + i, yCoordinate + i);
 
             ColorType leftDown = stones.get(positionToCheckLeftDown);
             ColorType rightUp = stones.get(positionToCheckRightUp);
@@ -180,8 +195,8 @@ public class Board {
         boolean keepCountingRightDown = true;
 
         for (int i = 1; i < 5; i++){
-            Position positionToCheckLeftUp = new Position(lastMove.getXCoordinate() - i, lastMove.getYCoordinate() + i);
-            Position positionToCheckRightDown = new Position(lastMove.getXCoordinate() + i, lastMove.getYCoordinate() - i);
+            Position positionToCheckLeftUp = new Position(xCoordinate - i, yCoordinate + i);
+            Position positionToCheckRightDown = new Position(xCoordinate + i, yCoordinate - i);
 
             ColorType leftUp = stones.get(positionToCheckLeftUp);
             ColorType rightDown = stones.get(positionToCheckRightDown);

@@ -8,19 +8,16 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class Move {
-    private int xCoordinate;
-
-    private int yCoordinate;
-
     private ColorType color;
 
     private LocalDateTime playedAt;
 
-    public Move(int x, int y, ColorType color) {
-        this.xCoordinate = x;
-        this.yCoordinate = y;
+    private Position position;
+
+    public Move(ColorType color, Position position) {
         this.color = color;
         this.playedAt = LocalDateTime.now();
+        this.position = position;
     }
 
 }
