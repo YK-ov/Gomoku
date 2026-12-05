@@ -21,7 +21,7 @@ public class ComputerMatch extends Match {
 
     @Override
     protected int applyRatings(MatchResult result) {
-        return 0;  // mecz z kompterem nie zmienia ratingu
+          return 0; // mecz z kompterem nie zmienia ratingu
     }
 
     @Override
