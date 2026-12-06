@@ -13,6 +13,10 @@ public class HumanMatch extends Match {
     public HumanMatch(Duration timePerRound, boolean isRated, User firstUser, User secondUser, ColorType firstColor, ColorType secondColor, SpectateManager sM, RatingCalculator rT) {
         super(timePerRound, isRated, sM);
 
+        if (firstColor == secondColor){
+            throw new IllegalArgumentException("Kolory graczy powinne być rózne");
+        }
+
         HumanPlayer firstPlayer = new HumanPlayer(firstColor, firstUser);
         HumanPlayer secondPlayer = new HumanPlayer(secondColor, secondUser);
 

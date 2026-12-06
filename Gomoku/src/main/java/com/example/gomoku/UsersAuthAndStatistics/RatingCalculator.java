@@ -53,22 +53,22 @@ public class RatingCalculator {
             Rnb = (int) Math.round(RnbDouble);
         }
 
-        int change = Rnw - Rob;
+        int change = Rnw - Row;
 
         Statistics whiteStatistics = leaderboard.getStatisticsOf(whiteAccount);
         Statistics blackStatistics = leaderboard.getStatisticsOf(blackAccount);
 
         if (result == MatchResult.WhiteWon){
             whiteStatistics.recordWin(change);
-            blackStatistics.recordLoss(change);
+            blackStatistics.recordLoss(-change);
         }
         else if (result == MatchResult.BlackWon){
             whiteStatistics.recordLoss(change);
-            blackStatistics.recordWin(change);
+            blackStatistics.recordWin(-change);
         }
         else {
             whiteStatistics.recordDraw(change);
-            blackStatistics.recordDraw(change);
+            blackStatistics.recordDraw(-change);
         }
 
         leaderboard.refresh();

@@ -161,7 +161,11 @@ public abstract class Match {
         int ratingChange = 0;
 
         if (isRated && result != MatchResult.NoResult){
-            ratingChange = applyRatings(result);
+            try {
+                ratingChange = applyRatings(result);
+            } catch (Exception e) {
+                LOGGER.severe("Błąd liczenia ratingu w partii " + matchId + e);
+            }
         }
 
         User blackUser = null;
@@ -308,8 +312,9 @@ public abstract class Match {
     }
 
     public synchronized void switchTurn(Player player) {
-        Player firstPlayer = playersInMatch.getFirst();
+        Player firstPlayer = playersInMatch.get(0);
         Player secondPlayer = playersInMatch.get(1);
+
 
         if (firstPlayer == player){
             timer.stop();

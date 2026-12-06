@@ -26,6 +26,8 @@ public class Statistics {
 
     private int losses;
 
+    private int draws;
+
     private int rating;
 
     public Statistics(Account account) {
@@ -33,15 +35,20 @@ public class Statistics {
     }
 
     public void recordWin(int ratingChange) {
-        this.rating = this.rating + ratingChange;
+        wins++;
 
+        this.rating = this.rating + ratingChange;
     }
 
     public void recordLoss(int ratingChange) {
-        this.rating = this.rating - ratingChange;
+        losses++;
+
+        this.rating = this.rating + ratingChange;
     }
 
     public void recordDraw(int ratingChange) {
+        draws++;
+
         this.rating = this.rating + ratingChange;
     }
 }

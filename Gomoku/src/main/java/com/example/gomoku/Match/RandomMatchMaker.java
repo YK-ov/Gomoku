@@ -41,8 +41,8 @@ public class RandomMatchMaker {
 
         while (!entryList.isEmpty()) {
             Instant now = Instant.now();
-            User firstUser = entryList.getFirst().getKey();
-            Duration firstUserTimeWaiting = Duration.between(entryList.getFirst().getValue(), now);
+            User firstUser = entryList.get(0).getKey();
+            Duration firstUserTimeWaiting = Duration.between(entryList.get(0).getValue(), now);
             int firstUserRating = leaderboard.getRating(firstUser);
             int firstUserRatingLimit = getRatingLimit(firstUserTimeWaiting);
 
@@ -65,7 +65,7 @@ public class RandomMatchMaker {
 
                         foundMatches.add(startMatchWhenFoundOpponents(true, firstUser, currentUser, spectateManager));
 
-                        entryList.remove(entryList.getFirst());
+                        entryList.remove(entryList.get(0));
                         entryList.remove(entry);
 
                         currentQueue.removeUser(firstUser);
@@ -82,7 +82,7 @@ public class RandomMatchMaker {
             }
 
             if (!matched) {
-                entryList.remove(entryList.getFirst());
+                entryList.remove(entryList.get(0));
             }
 
         }

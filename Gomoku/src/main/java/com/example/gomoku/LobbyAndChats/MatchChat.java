@@ -46,7 +46,7 @@ public class MatchChat extends Chat implements MatchListener {
             timeText = minutes + " min " + seconds + " s";
         }
 
-        sendSystemMessage(color + " gracz wykonał ruch (X: " + move.getXCoordinate() + ", Y: " + move.getYCoordinate() + ") w ciągu " + timeText + ".");
+        sendSystemMessage(color + " gracz wykonał ruch (X: " + move.getPosition().getXCoordinate() + ", Y: " + move.getPosition().getYCoordinate() + ") w ciągu " + timeText + ".");
     }
 
     @Override
