@@ -51,6 +51,17 @@ public class Board {
 
     }
 
+    public boolean isEmptyCell(Position position, ColorType color) {
+        Move checkMove = new Move(color, position);
+
+        if (!stones.containsKey(position) && isValidMove(checkMove) && isLegal(checkMove)) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
     public void undoMove(Move move) {
         int xCoordinate = move.getPosition().getXCoordinate();
         int yCoordinate = move.getPosition().getYCoordinate();
@@ -227,6 +238,12 @@ public class Board {
         }
 
         return false;
+    }
+
+    public Map<Position, ColorType> getStones() {
+        Map<Position, ColorType> stonesCopy = new HashMap<>(stones);
+
+        return stonesCopy;
     }
 
     public boolean isFull() {
