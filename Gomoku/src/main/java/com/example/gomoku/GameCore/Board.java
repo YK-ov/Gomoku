@@ -9,7 +9,7 @@ public class Board {
 
     public Board(int size) {
         this.size = size;
-        this.stones = new HashMap<>();
+        this.stones = new LinkedHashMap<>();
     }
 
     public boolean isValidMove(Move move) {
@@ -51,15 +51,16 @@ public class Board {
 
     }
 
-    public boolean isEmptyCell(Position position, ColorType color) {
-        Move checkMove = new Move(color, position);
+    public boolean isEmpty(Position position) {
+       if (position.getXCoordinate() < 0 || position.getXCoordinate() >= size || position.getYCoordinate() < 0 || position.getYCoordinate() >= size){
+           return false;
+       }
 
-        if (!stones.containsKey(position) && isValidMove(checkMove) && isLegal(checkMove)) {
-            return true;
-        }
-        else {
-            return false;
-        }
+       if (!stones.containsKey(position)){
+           return true;
+       }
+
+       return false;
     }
 
     public void undoMove(Move move) {
@@ -75,6 +76,62 @@ public class Board {
         else {
             throw new IllegalArgumentException("Nie mozesz usunac nie swoj ruch");
         }
+    }
+
+    public Set<Position> getCandidatesPositionsAround(Position center, int radius) {
+        Set<Position> candidates = new HashSet<>();
+
+        for (int i = -radius; i <= radius; i++ ) {
+            for (int j = -radius; j <= radius; j++ ) {
+                Position position = new Position(center.getXCoordinate() + i, center.getYCoordinate() + j);
+
+                if (isEmpty(position)) {
+                    candidates.add(position);
+                }
+            }
+        }
+
+        return candidates;
+    }
+
+    public Set<Position> getCandidatesPositions(int radius) {
+        Set<Position> candidates = new HashSet<>();
+
+        if (stones.isEmpty()){
+            candidates.add(new Position((int) size / 2, (int) size / 2)); // srodek planszy
+        }
+
+        for (Map.Entry<Position, ColorType> entry : stones.entrySet()) {
+            candidates.addAll(getCandidatesPositionsAround(entry.getKey(), radius));
+        }
+
+        return candidates;
+    }
+
+    public Position findFifithPosition(Set<Position> candidates, ColorType color) {
+        for (Position candidate : candidates) {
+            Move moveToTest = new Move(color, candidate);
+
+            if (isEmpty(candidate) && hasFiveInRow(moveToTest)) {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    public Position getLastPositionPut() {
+        if (stones.isEmpty()) {
+            return null;
+        }
+
+        Map.Entry<Position, ColorType>[] theArray = new Map.Entry[stones.size()];
+
+        stones.entrySet().toArray(theArray);
+
+        Map.Entry lastEntry = theArray[theArray.length - 1];
+
+        return (Position) lastEntry.getKey();
     }
 
     public boolean hasFiveInRow(Move lastMove) {
@@ -237,7 +294,7 @@ public class Board {
     }
 
     public Map<Position, ColorType> getStones() {
-        Map<Position, ColorType> stonesCopy = new HashMap<>(stones);
+        Map<Position, ColorType> stonesCopy = new LinkedHashMap<>(stones);
 
         return stonesCopy;
     }

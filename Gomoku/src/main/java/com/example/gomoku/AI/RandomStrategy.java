@@ -9,122 +9,98 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class RandomStrategy implements MoveStrategy {
+    private Random moveRand = new Random();
+    private Random defendRand = new Random();
+    private Random positionRand = new Random();
+
     public Move chooseMove(Board board, ColorType color) {
+        defendRand.setSeed(System.currentTimeMillis());
+
+        int currentRadius = 2;
+
+        Set<Position> candidates = board.getCandidatesPositions(currentRadius);
+
+        while (candidates.isEmpty()){
+            currentRadius++;
+
+            candidates = board.getCandidatesPositions(currentRadius);
+        }
+
+        Position winningPosition = isWinningMove(board, color, candidates);
+
+        if (winningPosition != null){
+            return new Move(color, winningPosition);
+        }
+
+        ColorType playerColor = null;
+
+        if (color == ColorType.White){
+            playerColor = ColorType.Black;
+        }
+        else {
+            playerColor = ColorType.White;
+        }
+
+        Position defendingFromFourLineAttackPosition = searchForFourLineDanger(board, playerColor, candidates);
+
+        if (defendingFromFourLineAttackPosition != null){
+            int defendRoll = defendRand.nextInt(101);
+
+            if (defendRoll <= 60){
+                return new Move (color, defendingFromFourLineAttackPosition);
+            }
+
+        }
+
         Map<Position, ColorType> stones = board.getStones();
 
-        for (Map.Entry<Position, ColorType> entry : stones.entrySet()) {
-            Position p = entry.getKey();
-            ColorType currentColor = entry.getValue();
+        moveRand.setSeed(System.currentTimeMillis());
+
+        int moveRoll = moveRand.nextInt(101);
+
+        Position center = null;
 
 
+        if (moveRoll <= 70){
+            center = board.getLastPositionPut();
+        }
+        else {
+            List<Position> possibleCenters = new ArrayList<>(stones.keySet());
 
+            Collections.shuffle(possibleCenters);
+
+            center = possibleCenters.get(0);
         }
 
-        return null;
+        Set<Position> positionsToMakeMoveOn = board.getCandidatesPositionsAround(center, currentRadius);
+
+        positionRand.setSeed(System.currentTimeMillis());
+
+        int positionIndex = positionRand.nextInt(positionsToMakeMoveOn.size());
+
+        List<Position> positionsToMakeMoveList = new ArrayList<>(positionsToMakeMoveOn);
+
+        return new Move(color, positionsToMakeMoveList.get(positionIndex));
     }
 
-    public Position fourLineOpenDanger(Board board, ColorType color) {
-        Map<Position, ColorType> sortedByXAndColor = new LinkedHashMap<>();
+    public Position searchForFourLineDanger(Board board, ColorType playerColor, Set<Position> candidates) {
+        Position positionToDefend = board.findFifithPosition(candidates, playerColor);
 
-        sortedByXAndColor = board.getStones().entrySet().stream()
-                .sorted(Comparator.comparingInt((Map.Entry<Position, ColorType> e) -> e.getKey().getXCoordinate())
-                        .thenComparing(Map.Entry::getValue)).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
-
-
-        int sameXLineCounter = 0;
-        int lastX = 0;
-        int lastY = 0;
-        int i = 0;
-
-        List<Position> fourLineList = new ArrayList<>();
-
-        for (Map.Entry<Position, ColorType> entry : sortedByXAndColor.entrySet()) {
-            Position currentPosition = entry.getKey();
-            ColorType currentColor = entry.getValue();
-
-            if (i == 0){
-                i++;
-
-                lastX = currentPosition.getXCoordinate();
-                lastY = currentPosition.getYCoordinate();
-            }
-
-            if (currentPosition.getXCoordinate() == lastX && currentColor != color && (currentPosition.getYCoordinate() - lastY == 1) || (currentPosition.getYCoordinate() - lastY == -1)){
-                fourLineList.add(currentPosition);
-                sameXLineCounter++;
-            }
-            else if (currentPosition.getXCoordinate() == lastX && currentColor != color && (currentPosition.getYCoordinate() - lastY != 1) || (currentPosition.getYCoordinate() - lastY != -1)){
-                fourLineList.clear();
-
-                lastY = currentPosition.getYCoordinate();
-            }
-            else if (currentPosition.getXCoordinate() != lastX && currentColor != color){
-                if (sameXLineCounter <= 4){
-                    fourLineList.clear();
-                }
-                else {
-                    break;
-                }
-
-
-                lastX = currentPosition.getXCoordinate();
-            }
-
+        if (positionToDefend == null) {
+            return null;
         }
 
-        boolean dangerFromBothSides = false;
-        boolean dangerFromUnder = false;
-        boolean dangerFromUp = false;
+        return positionToDefend;
+    }
 
-        Position positionBelow = new Position(fourLineList.get(0).getXCoordinate(), fourLineList.get(0).getYCoordinate() - 1);
-        Position positionUp = new Position(fourLineList.getLast().getXCoordinate(), fourLineList.getLast().getYCoordinate() + 1);
+    public Position isWinningMove(Board board, ColorType color, Set<Position> candidates) {
+        Position winningPosition = board.findFifithPosition(candidates, color);
 
-        if (board.isEmptyCell(positionBelow, color)){
-            dangerFromUnder = true;
+        if (winningPosition == null) {
+            return null;
         }
 
-        if (board.isEmptyCell(positionUp, color)){
-            dangerFromUp = true;
-        }
-
-        if (dangerFromUnder && dangerFromUp){
-            dangerFromBothSides = true;
-        }
-
-        Random random = new Random();
-        random.setSeed(System.currentTimeMillis());
-        int randomNumber = random.nextInt(10);
-
-        if (dangerFromBothSides){
-            if (randomNumber <= 5){
-                return positionBelow;
-            }
-            else {
-                return positionUp;
-            }
-        }
-
-        if (dangerFromUnder){
-            if (randomNumber <= 6){
-                return positionBelow;
-            }
-            else {
-                return null;
-            }
-        }
-
-        if (dangerFromUp){
-            if (randomNumber <= 6){
-                return positionUp;
-            }
-            else {
-                return null;
-            }
-        }
-
-
-
-        return null;
+        return winningPosition;
     }
 
 }
