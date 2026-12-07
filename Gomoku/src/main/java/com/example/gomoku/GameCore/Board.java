@@ -78,10 +78,6 @@ public class Board {
     }
 
     public boolean hasFiveInRow(Move lastMove) {
-        if (stones.size() < 9){
-            throw new IllegalStateException("Nie było wystarczająco dużo ruchów, żeby ten ruch był końcowy");
-        }
-
         int xCoordinate = lastMove.getPosition().getXCoordinate();
         int yCoordinate = lastMove.getPosition().getYCoordinate();
 
