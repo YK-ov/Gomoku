@@ -16,11 +16,11 @@ public class Board {
         int xCoordinate = move.getPosition().getXCoordinate();
         int yCoordinate = move.getPosition().getYCoordinate();
 
-        if (xCoordinate == 0 || xCoordinate >= size){
+        if (xCoordinate < 0 || xCoordinate >= size){
             return false;
         }
 
-        if (yCoordinate == 0 || yCoordinate >= size){
+        if (yCoordinate < 0 || yCoordinate >= size){
             return false;
         }
 
@@ -94,6 +94,18 @@ public class Board {
         return candidates;
     }
 
+    public Position getLastPositionOf(ColorType color) {
+        Position lastPosition = null;
+
+        for (Map.Entry<Position, ColorType> entry : stones.entrySet()) {
+            if (entry.getValue().equals(color)) {
+                lastPosition = entry.getKey();
+            }
+        }
+
+        return lastPosition;
+    }
+
     public Set<Position> getCandidatesPositions(int radius) {
         Set<Position> candidates = new HashSet<>();
 
@@ -108,7 +120,7 @@ public class Board {
         return candidates;
     }
 
-    public Position findFifithPosition(Set<Position> candidates, ColorType color) {
+    public Position findFifthPosition(Set<Position> candidates, ColorType color) {
         for (Position candidate : candidates) {
             Move moveToTest = new Move(color, candidate);
 

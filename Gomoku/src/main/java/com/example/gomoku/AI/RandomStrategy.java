@@ -6,7 +6,6 @@ import com.example.gomoku.GameCore.Move;
 import com.example.gomoku.GameCore.Position;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class RandomStrategy implements MoveStrategy {
     private Random moveRand = new Random();
@@ -14,17 +13,10 @@ public class RandomStrategy implements MoveStrategy {
     private Random positionRand = new Random();
 
     public Move chooseMove(Board board, ColorType color) {
-        defendRand.setSeed(System.currentTimeMillis());
 
-        int currentRadius = 2;
+        int radius = 2;
 
-        Set<Position> candidates = board.getCandidatesPositions(currentRadius);
-
-        while (candidates.isEmpty()){
-            currentRadius++;
-
-            candidates = board.getCandidatesPositions(currentRadius);
-        }
+        Set<Position> candidates = board.getCandidatesPositions(radius);
 
         Position winningPosition = isWinningMove(board, color, candidates);
 
@@ -44,9 +36,9 @@ public class RandomStrategy implements MoveStrategy {
         Position defendingFromFourLineAttackPosition = searchForFourLineDanger(board, playerColor, candidates);
 
         if (defendingFromFourLineAttackPosition != null){
-            int defendRoll = defendRand.nextInt(101);
+            int defendRoll = defendRand.nextInt(100);
 
-            if (defendRoll <= 60){
+            if (defendRoll < 60){
                 return new Move (color, defendingFromFourLineAttackPosition);
             }
 
@@ -54,37 +46,42 @@ public class RandomStrategy implements MoveStrategy {
 
         Map<Position, ColorType> stones = board.getStones();
 
-        moveRand.setSeed(System.currentTimeMillis());
 
-        int moveRoll = moveRand.nextInt(101);
+        List<Position> centers = new ArrayList<>(stones.keySet());
+        Collections.shuffle(centers);
 
-        Position center = null;
+        int moveRoll = moveRand.nextInt(100);
 
+        Position center = board.getLastPositionOf(playerColor);
 
-        if (moveRoll <= 70){
-            center = board.getLastPositionPut();
+        if (center != null){
+            centers.remove(center);
+
+            if (moveRoll < 70){
+                centers.add(0, center);
+            }
+            else {
+                centers.add(center);
+            }
         }
-        else {
-            List<Position> possibleCenters = new ArrayList<>(stones.keySet());
 
-            Collections.shuffle(possibleCenters);
+        for (Position centerPosition : centers){
+            Set<Position> square = board.getCandidatesPositionsAround(centerPosition, radius);
 
-            center = possibleCenters.get(0);
+            if (!square.isEmpty()){
+                List<Position> positionList = new ArrayList<>(square);
+
+                return new Move(color, positionList.get(positionRand.nextInt(positionList.size())));
+            }
         }
 
-        Set<Position> positionsToMakeMoveOn = board.getCandidatesPositionsAround(center, currentRadius);
+        List<Position> poisitonList = new ArrayList<>(candidates);
 
-        positionRand.setSeed(System.currentTimeMillis());
-
-        int positionIndex = positionRand.nextInt(positionsToMakeMoveOn.size());
-
-        List<Position> positionsToMakeMoveList = new ArrayList<>(positionsToMakeMoveOn);
-
-        return new Move(color, positionsToMakeMoveList.get(positionIndex));
+        return new Move(color, poisitonList.get(positionRand.nextInt(poisitonList.size())));
     }
 
     public Position searchForFourLineDanger(Board board, ColorType playerColor, Set<Position> candidates) {
-        Position positionToDefend = board.findFifithPosition(candidates, playerColor);
+        Position positionToDefend = board.findFifthPosition(candidates, playerColor);
 
         if (positionToDefend == null) {
             return null;
@@ -94,7 +91,7 @@ public class RandomStrategy implements MoveStrategy {
     }
 
     public Position isWinningMove(Board board, ColorType color, Set<Position> candidates) {
-        Position winningPosition = board.findFifithPosition(candidates, color);
+        Position winningPosition = board.findFifthPosition(candidates, color);
 
         if (winningPosition == null) {
             return null;
