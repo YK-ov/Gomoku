@@ -9,6 +9,7 @@ import java.util.*;
 
 public class HeuristicsStrategy implements MoveStrategy {
     private Map<String, Integer> patterns = new LinkedHashMap<>();
+    private Random random = new Random();
 
     public HeuristicsStrategy() {
         populatePatterns();
@@ -17,6 +18,8 @@ public class HeuristicsStrategy implements MoveStrategy {
     public Move chooseMove(Board board, ColorType color) {
         Set<Position> candidates = board.getCandidatesPositions(2);
         Map<Position, ColorType> stones = board.getStones();
+
+        double defenseWeight = 0.8;
 
         ColorType playerColor = null;
 
@@ -27,35 +30,40 @@ public class HeuristicsStrategy implements MoveStrategy {
             playerColor = ColorType.White;
         }
 
+        int attackScore = 0;
+        int defenseScore = 0;
+        double totalBestScore = 0;
+
+        List<Position> bestPositions = new ArrayList<>();
 
         for (Position candidate : candidates) {
-            List<String> allLines = new ArrayList<>();
+            attackScore = scorePosition(board, candidate, color);
 
-            String straightLinePatterns = buildPatternLine(board, candidate, color, 1, 0);
-            String verticalPatterns = buildPatternLine(board, candidate, color, 0, 1);
-            String firstDiagonalPatterns = buildPatternLine(board, candidate, color, 1, 1);
-            String secondDiagonalPatterns = buildPatternLine(board, candidate, color, 1, -1);
+            if (attackScore >= 100000){
+                return new Move(color, candidate);
+            }
 
-            int totalValue = 0;
+            defenseScore = scorePosition(board, candidate, playerColor);
 
-            int straightValue = compareWithPattern(straightLinePatterns);
-            int verticalValue = compareWithPattern(verticalPatterns);
-            int firstDiagonalValue = compareWithPattern(firstDiagonalPatterns);
-            int secondDiagonalValue = compareWithPattern(secondDiagonalPatterns);
+            double totalScore = attackScore + defenseScore * defenseWeight;
 
-            totalValue = straightValue + verticalValue + firstDiagonalValue + secondDiagonalValue;
+            if (totalScore > totalBestScore){
+                totalBestScore = totalScore;
 
-
-
-
+                bestPositions.clear();
+                bestPositions.add(candidate);
+            }
+            else if (totalScore == totalBestScore){
+                bestPositions.add(candidate);
+            }
 
         }
 
+        int indexOfChosenRandomBestMove = random.nextInt(bestPositions.size());
 
+        Position chosenRandomBestPosition = bestPositions.get(indexOfChosenRandomBestMove);
 
-
-
-        return null;
+        return new Move(color, chosenRandomBestPosition);
     }
 
     public int compareWithPattern(String patternLine){
@@ -73,6 +81,19 @@ public class HeuristicsStrategy implements MoveStrategy {
         }
 
         return 0;
+    }
+
+    public int scorePosition(Board board, Position candidate, ColorType color) {
+        int total = 0;
+
+        int straightValue = compareWithPattern(buildPatternLine(board, candidate, color, 1, 0));
+        int verticalValue = compareWithPattern(buildPatternLine(board, candidate, color, 0, 1));
+        int firstDiagonalValue = compareWithPattern(buildPatternLine(board, candidate, color, 1, 1));
+        int secondDiagonalValue = compareWithPattern(buildPatternLine(board, candidate, color, 1, -1));
+
+        total = straightValue + verticalValue + firstDiagonalValue + secondDiagonalValue;
+
+        return total;
     }
 
     public String buildPatternLine(Board board, Position candidatePosition, ColorType color, int xDirection, int yDirection) {
