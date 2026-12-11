@@ -305,6 +305,14 @@ public class Board {
         return false;
     }
 
+    public ColorType getColorAt(Position position){
+        if (!stones.containsKey(position)) {
+            return null;
+        }
+
+        return stones.get(position);
+    }
+
     public Map<Position, ColorType> getStones() {
         Map<Position, ColorType> stonesCopy = new LinkedHashMap<>(stones);
 
