@@ -14,4 +14,11 @@ public class Position {
         this.xCoordinate = xCoordinate;
         this.yCoordinate = yCoordinate;
     }
+
+    @Override
+    public String toString() {
+        return
+                "x=" + xCoordinate +
+                ", y=" + yCoordinate;
+    }
 }

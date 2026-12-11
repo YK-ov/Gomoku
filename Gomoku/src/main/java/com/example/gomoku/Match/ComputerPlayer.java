@@ -26,14 +26,16 @@ public class ComputerPlayer extends Player {
     }
 
     private void addStrategyBasedOnDifficulty() {
+        Evaluator evaluator = new Evaluator();
+
         if (difficulty == Difficulty.Easy){
             this.strategy = new RandomStrategy();
         }
         else if (difficulty == Difficulty.Medium){
-            this.strategy = new HeuristicsStrategy();
+            this.strategy = new HeuristicsStrategy(evaluator);
         }
         else if (difficulty == Difficulty.Hard){
-            this.strategy = new MinMaxStrategy();
+            this.strategy = new MinMaxStrategy(evaluator);
         }
     }
 

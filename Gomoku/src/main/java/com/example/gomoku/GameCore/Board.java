@@ -7,7 +7,7 @@ public class Board {
 
     private final Map<Position, ColorType> stones;
 
-    public Board(int size) {
+    public Board(long size) {
         this.size = size;
         this.stones = new LinkedHashMap<>();
     }
@@ -325,6 +325,14 @@ public class Board {
         }
 
         return false;
+    }
+
+    public Board copy(){
+        Board board = new Board(size);
+
+        board.stones.putAll(stones);
+
+        return board;
     }
 
 }
