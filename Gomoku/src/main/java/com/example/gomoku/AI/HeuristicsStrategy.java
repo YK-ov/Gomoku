@@ -17,7 +17,6 @@ public class HeuristicsStrategy implements MoveStrategy {
 
     public Move chooseMove(Board board, ColorType color) {
         Set<Position> candidates = board.getCandidatesPositions(2);
-        Map<Position, ColorType> stones = board.getStones();
 
         double defenseWeight = 0.8;
 
@@ -39,7 +38,7 @@ public class HeuristicsStrategy implements MoveStrategy {
         for (Position candidate : candidates) {
             attackScore = evaluator.scorePosition(board, candidate, color);
 
-            if (attackScore >= 100000){
+            if (attackScore >= evaluator.getMaxScore()){
                 return new Move(color, candidate);
             }
 

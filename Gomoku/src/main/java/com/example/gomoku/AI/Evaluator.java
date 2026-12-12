@@ -4,15 +4,15 @@ import com.example.gomoku.GameCore.Board;
 import com.example.gomoku.GameCore.ColorType;
 import com.example.gomoku.GameCore.Position;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class Evaluator {
     private Map<String, Integer> patterns = new LinkedHashMap<>();
+    private final int maxScore = 1000000;
 
     public Evaluator() {
-        patterns.put("XXXXX", 100000);
+        patterns.put("XXXXX", maxScore);
 
         patterns.put("_XXXX_", 10000);
 
@@ -97,6 +97,43 @@ public class Evaluator {
         return 0;
     }
 
+    public int evaluate(Board board, ColorType color) {
+        Map<Position, ColorType> stones = board.getStones();
+
+        ColorType opponentColor = null;
+
+        if (color == ColorType.White){
+            opponentColor = ColorType.Black;
+        }
+        else {
+            opponentColor = ColorType.White;
+        }
+
+        int firstPlayerTotalScore = 0;
+        int secondPlayerTotalScore = 0;
 
 
+        for (Map.Entry<Position, ColorType> entry : stones.entrySet()){
+            Position currentPosition = entry.getKey();
+
+            int currentPositionScoreComputer = 0;
+            int currentPositionScorePlayer = 0;
+
+            if (entry.getValue() == color){
+                currentPositionScoreComputer = scorePosition(board, currentPosition, color);
+            }
+            else {
+                currentPositionScorePlayer = scorePosition(board, currentPosition, opponentColor);
+            }
+
+            firstPlayerTotalScore += currentPositionScoreComputer;
+            secondPlayerTotalScore += currentPositionScorePlayer;
+        }
+
+        return firstPlayerTotalScore - secondPlayerTotalScore;
+    }
+
+    public int getMaxScore() {
+        return maxScore;
+    }
 }
