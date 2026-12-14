@@ -17,6 +17,10 @@ public class Admin extends Account {
     }
 
     public void banUser(User user) {
+        if (user == null){
+            return;
+        }
+
         if (user.getState() == UserState.Active) {
             user.setState(UserState.Banned);
         }
@@ -24,6 +28,10 @@ public class Admin extends Account {
     }
 
     public void unbanUser(User user) {
+        if (user == null){
+            return;
+        }
+
         if (user.getState() == UserState.Banned){
             user.setState(UserState.Active);
         }
