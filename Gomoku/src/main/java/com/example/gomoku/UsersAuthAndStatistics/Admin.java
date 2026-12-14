@@ -1,17 +1,11 @@
 package com.example.gomoku.UsersAuthAndStatistics;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * 
- */
-
 @NoArgsConstructor
-//@AllArgsConstructor
 @Getter
 @Setter
 
@@ -39,5 +33,10 @@ public class Admin extends Account {
     @Override
     public boolean canLogin() {
         return true; // admin nie moze dostac bana
+    }
+
+    @Override
+    public String getRole() {
+        return "ADMIN";
     }
 }

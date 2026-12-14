@@ -1,4 +1,4 @@
-package com.example.gomoku.services;
+package com.example.gomoku.services.impl;
 
 import com.example.gomoku.UsersAuthAndStatistics.Leaderboard;
 import com.example.gomoku.repositories.StatisticsRepository;

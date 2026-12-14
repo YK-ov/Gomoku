@@ -1,20 +1,21 @@
 package com.example.gomoku.UsersAuthAndStatistics;
 
-import jakarta.persistence.DiscriminatorValue;
-import jakarta.persistence.Entity;
+import jakarta.persistence.*;
 import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
 
 @Entity
 @DiscriminatorValue("USER")
 public class User extends Account {
+    @Column(name = "user_state")
+    @Enumerated(EnumType.STRING)
     private UserState state;
 
+    @Column(name = "user_activity")
+    @Enumerated(EnumType.STRING)
     private UserActivity activity;
 
     public User(String nickName, String hashedPassword) {
@@ -34,5 +35,10 @@ public class User extends Account {
         }
 
         return false;
+    }
+
+    @Override
+    public String getRole() {
+        return "USER";
     }
 }

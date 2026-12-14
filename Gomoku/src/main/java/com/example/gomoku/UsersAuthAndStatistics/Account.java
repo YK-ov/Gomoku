@@ -36,15 +36,5 @@ public abstract class Account {
 
     public abstract boolean canLogin();
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Account account = (Account) o;
-        return Objects.equals(id, account.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
-    }
+    public abstract String getRole();
 }
