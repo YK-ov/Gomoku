@@ -35,6 +35,8 @@ public abstract class Chat {
             throw new IllegalArgumentException("Wiadomość jest zbyt długa");
         }
 
+        text = text.trim();
+
         Message message = new Message(sender, text, LocalDateTime.now());
 
         messages.add(message);
