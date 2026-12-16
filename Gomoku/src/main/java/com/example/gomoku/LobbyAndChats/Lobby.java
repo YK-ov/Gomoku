@@ -8,11 +8,14 @@ import com.example.gomoku.Match.MatchStatus;
 import com.example.gomoku.Match.MatchListener;
 import com.example.gomoku.UsersAuthAndStatistics.User;
 import com.example.gomoku.UsersAuthAndStatistics.UserActivity;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+@Component
 public class Lobby implements MatchListener {
     private List<Match> activeMatches;
 
@@ -83,7 +86,7 @@ public class Lobby implements MatchListener {
         return activeAccountsBoard;
     }
 
-    MatchChat getMatchChat(String matchId){
+    public MatchChat getMatchChat(String matchId){
         for (Map.Entry<String, MatchChat> entry: matchChats.entrySet()){
             if (entry.getKey().equals(matchId)){
                 return entry.getValue();

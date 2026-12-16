@@ -9,9 +9,12 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public abstract class Chat {
+    private String chatId;
+
     public Chat() {
         this.messages = new ArrayList<>();
         isOpen = true;
+        this.chatId = UUID.randomUUID().toString();
     }
 
     private List<Message> messages;
@@ -48,6 +51,10 @@ public abstract class Chat {
 
     public void close() {
         isOpen = false;
+    }
+
+    public void setChatId(String chatId) {
+        this.chatId = chatId;
     }
 
     protected synchronized Message sendSystemMessage(String text){

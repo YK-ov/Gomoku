@@ -7,6 +7,8 @@ import com.example.gomoku.UsersAuthAndStatistics.UserActivity;
 public class LobbyChat extends Chat {
     public LobbyChat() {
         super();
+
+        super.setChatId(null);
     }
 
     @Override

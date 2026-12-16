@@ -6,7 +6,6 @@ import com.example.gomoku.Match.SpectateManager;
 import com.example.gomoku.UsersAuthAndStatistics.RatingCalculator;
 import com.example.gomoku.UsersAuthAndStatistics.User;
 
-import java.nio.file.AccessDeniedException;
 import java.time.Duration;
 import java.util.*;
 import java.util.List;
@@ -15,6 +14,8 @@ public class Group {
     private Map<User, ColorType> host;
 
     private Map<User, ColorType> guest;
+
+    private String groupId;
 
     private boolean isRated;
 
@@ -25,6 +26,8 @@ public class Group {
     public Group(User host, User guest) {
         this.host = new HashMap<>();
         this.guest = new HashMap<>();
+
+        groupId = UUID.randomUUID().toString();
 
         this.host.put(host, null);
         this.guest.put(guest, null);
@@ -292,6 +295,10 @@ public class Group {
 
     public synchronized Duration getTimePerRound() {
         return timePerRound;
+    }
+
+    public String getGroupId() {
+        return groupId;
     }
 
     public GroupChat getGroupChat() {

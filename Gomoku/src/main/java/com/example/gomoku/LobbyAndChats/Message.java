@@ -1,8 +1,11 @@
 package com.example.gomoku.LobbyAndChats;
 
 import com.example.gomoku.UsersAuthAndStatistics.Account;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
+
+@Getter
 
 public class Message {
     private Account sender;

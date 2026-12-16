@@ -1,8 +1,10 @@
 package com.example.gomoku.services;
 
-import com.example.gomoku.LobbyAndChats.Chat;
-import com.example.gomoku.UsersAuthAndStatistics.Account;
+import com.example.gomoku.dto.MessageResponse;
 
 public interface ChatServiceInterface {
-    void sendMessage(String message, Account sender, Chat chat);
+    MessageResponse sendToLobby(String senderNickname, String text);
+    MessageResponse sendToGroup(String senderNickname, String groupId, String text);
+    MessageResponse sendToMatch(String senderNickname, String matchId, String text);
+    MessageResponse whisper(String senderNickname, String receiverNickname, String text);
 }

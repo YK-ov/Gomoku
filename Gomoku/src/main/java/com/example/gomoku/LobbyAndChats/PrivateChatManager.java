@@ -1,11 +1,13 @@
 package com.example.gomoku.LobbyAndChats;
 
 import com.example.gomoku.UsersAuthAndStatistics.Account;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+@Component
 public class PrivateChatManager {
     private List<PrivateChat> privateChats;
 
@@ -26,14 +28,14 @@ public class PrivateChatManager {
         return chat;
     }
 
-    public void whisper(Account sender, Account receiver, String text) {
+    public Message whisper(Account sender, Account receiver, String text) {
         if (sender.equals(receiver)) {
             throw new IllegalArgumentException("Nie można szeptać do siebie");
         }
 
         PrivateChat chat = openOrGetChat(sender, receiver);
 
-        chat.send(sender, text);
+        return chat.send(sender, text);
     }
 
     public synchronized void closeChat(PrivateChat chat) {
