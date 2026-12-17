@@ -11,4 +11,5 @@ public interface StatisticsRepository {
     List<Statistics> findTopByRating(int limit);
     Statistics save(Statistics statistics);
     void deleteByAccountId(String id);
+    List<Statistics> findAll();
 }

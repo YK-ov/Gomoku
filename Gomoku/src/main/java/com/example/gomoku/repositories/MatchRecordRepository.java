@@ -5,7 +5,7 @@ import com.example.gomoku.UsersAuthAndStatistics.User;
 
 import java.util.List;
 
-public interface MathRecordRepository {
+public interface MatchRecordRepository {
     List<MatchRecord> findHistoryOf(User user, int page, int size);
     MatchRecord save(MatchRecord matchRecord);
 }

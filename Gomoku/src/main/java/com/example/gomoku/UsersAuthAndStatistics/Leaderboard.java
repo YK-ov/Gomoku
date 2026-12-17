@@ -59,4 +59,7 @@ public class Leaderboard {
         statisticsList.remove(statistics);
     }
 
+    public List<Statistics> getStatisticsList() {
+        return statisticsList;
+    }
 }

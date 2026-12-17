@@ -1,7 +1,6 @@
 package com.example.gomoku.services.impl;
 
 import com.example.gomoku.UsersAuthAndStatistics.Account;
-import com.example.gomoku.UsersAuthAndStatistics.Admin;
 import com.example.gomoku.UsersAuthAndStatistics.User;
 import com.example.gomoku.repositories.AccountRepository;
 import com.example.gomoku.security.JwtService;

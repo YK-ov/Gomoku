@@ -40,4 +40,9 @@ public class StatisticsRepositoryJpaAdapter implements StatisticsRepository {
     public void deleteByAccountId(String id) {
         delegate.deleteByAccount_Id(id);
     }
+
+    @Override
+    public List<Statistics> findAll() {
+        return delegate.findAll();
+    }
 }
