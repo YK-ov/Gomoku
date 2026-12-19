@@ -51,4 +51,17 @@ public class Statistics {
 
         this.rating = this.rating + ratingChange;
     }
+
+    public Statistics copy(){
+        Statistics copy = new Statistics();
+
+        copy.setId(this.id);
+        copy.setAccount(this.account);
+        copy.setWins(this.wins);
+        copy.setLosses(this.losses);
+        copy.setDraws(this.draws);
+        copy.setRating(this.rating);
+
+        return copy;
+    }
 }
