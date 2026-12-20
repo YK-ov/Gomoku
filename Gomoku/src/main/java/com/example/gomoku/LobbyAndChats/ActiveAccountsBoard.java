@@ -26,7 +26,7 @@ public class ActiveAccountsBoard {
         accountsLastSeen.remove(account);
     }
 
-    void markSeen(Account account){
+    public void markSeen(Account account){
         Instant now = Instant.now();
 
         accountsLastSeen.computeIfPresent(account, (key, val) -> now);
@@ -34,6 +34,20 @@ public class ActiveAccountsBoard {
 
     public Map<Account, Instant> getAccountsLastSeen() {
         return Map.copyOf(accountsLastSeen);
+    }
+
+    public Account getAccountByNickname(String nickname){
+        for (Map.Entry<Account, Instant> entry : accountsLastSeen.entrySet()) {
+            if (entry.getKey().getNickName().equals(nickname)){
+                return entry.getKey();
+            }
+        }
+
+        return null;
+    }
+
+    public List<Account> getAccounts(){
+        return new ArrayList<>(accountsLastSeen.keySet());
     }
 
     public List<Account> refresh() {

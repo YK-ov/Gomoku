@@ -14,4 +14,5 @@ public interface GroupServiceInterface {
     MatchStartedResponse startGame(String hostNickname, String groupId);
     GroupResponse getGroup(String nickname, String groupId);
     public void removeExpiredInvitations();
+    public GroupResponse getGroupByNickname(String nickname);
 }

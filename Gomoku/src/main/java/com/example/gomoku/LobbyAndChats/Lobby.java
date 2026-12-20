@@ -78,6 +78,10 @@ public class Lobby implements MatchListener {
         activeMatches.remove(match);
     }
 
+    public int getActiveMatchCount() {
+        return activeMatches.size();
+    }
+
     public LobbyChat getLobbyChat() {
         return lobbyChat;
     }

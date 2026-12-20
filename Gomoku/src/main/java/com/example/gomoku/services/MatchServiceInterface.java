@@ -1,5 +1,8 @@
 package com.example.gomoku.services;
 
-public interface MatchServiceInterface {
+import com.example.gomoku.dto.MatchStartedResponse;
 
+public interface MatchServiceInterface {
+    void handleDisconnect(String nickName);
+    MatchStartedResponse getMatchByNickName(String nickName);
 }

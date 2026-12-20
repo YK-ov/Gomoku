@@ -16,30 +16,32 @@ import com.example.gomoku.services.GroupServiceInterface;
 import com.example.gomoku.services.MatchServiceInterface;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.Optional;
 
+@Service
+@Transactional
 public class GroupService implements GroupServiceInterface {
     private final AccountRepository accountRepository;
-    private final Lobby lobby;
-    private final MatchServiceInterface matchService;
     private final SpectateManager spectateManager;
     private final RatingCalculator ratingCalculator;
     private final SimpMessagingTemplate messagingTemplate;
     private final GroupManager groupManager;
 
-    public GroupService(AccountRepository accountRepository, Lobby lobby, MatchServiceInterface matchService, SpectateManager spectateManager, RatingCalculator ratingCalculator, SimpMessagingTemplate messagingTemplate, GroupManager groupManager) {
+    public GroupService(AccountRepository accountRepository, SpectateManager spectateManager, RatingCalculator ratingCalculator, SimpMessagingTemplate messagingTemplate, GroupManager groupManager) {
         this.accountRepository = accountRepository;
-        this.lobby = lobby;
-        this.matchService = matchService;
         this.spectateManager = spectateManager;
         this.ratingCalculator = ratingCalculator;
         this.messagingTemplate = messagingTemplate;
         this.groupManager = groupManager;
     }
 
+
     @Override
+    @Transactional
     public synchronized void invite(String hostNickname, String guestNickname) {
         if (hostNickname.equals(guestNickname)) {
             throw new IllegalArgumentException("Nie można zaprosić samego siebie");
@@ -63,7 +65,6 @@ public class GroupService implements GroupServiceInterface {
 
         User hostUser = (User) host.get();
         User guestUser = (User) guest.get();
-
 
         if (hostUser.getActivity() != UserActivity.InLobby) {
             throw new IllegalArgumentException("Zapraszać można tylko będąc w lobby");
@@ -91,6 +92,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public synchronized void respondToInvitation(String guestNickname, String invitationId, boolean accept) {
         Optional<Account> guest = accountRepository.findByNickName(guestNickname);
 
@@ -148,6 +150,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public synchronized void updateSettings(String hostNickname, String groupId, long timePerRoundSeconds, boolean rated) {
         Optional<Account> host = accountRepository.findByNickName(hostNickname);
 
@@ -185,6 +188,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public synchronized void chooseColor(String nickname, String groupId, ColorType color) {
         Optional<Account> host = accountRepository.findByNickName(nickname);
 
@@ -221,6 +225,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public synchronized void dropColor(String nickname, String groupId) {
         Optional<Account> host = accountRepository.findByNickName(nickname);
 
@@ -253,6 +258,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public synchronized void leaveGroup(String nickname, String groupId) {
         Group group = groupManager.getGroup(groupId);
 
@@ -285,6 +291,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public synchronized MatchStartedResponse startGame(String hostNickname, String groupId) {
         Optional<Account> host = accountRepository.findByNickName(hostNickname);
 
@@ -361,6 +368,7 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Override
+    @Transactional
     public GroupResponse getGroup(String nickname, String groupId) {
         Optional<Account> user = accountRepository.findByNickName(nickname);
 
@@ -389,8 +397,36 @@ public class GroupService implements GroupServiceInterface {
     }
 
     @Scheduled(fixedRate = 30000)
+    @Transactional
     @Override
     public void removeExpiredInvitations() {
         groupManager.removeExpiredInvitations();
+    }
+
+    @Override
+    public GroupResponse getGroupByNickname(String nickname) {
+        Optional<Account> user = accountRepository.findByNickName(nickname);
+
+        if (user.isEmpty()){
+            throw new IllegalArgumentException("Konta o nicknamie " + nickname + " nie znaleziono");
+        }
+
+        if (user.get() instanceof Admin){
+            throw new IllegalArgumentException("Admin nie może być w grupie");
+        }
+
+        User userAccount = (User) user.get();
+
+        Group foundGroup = groupManager.findGroupOf(userAccount);
+
+        if (foundGroup == null){
+            throw new IllegalStateException("Użytkownik o nicknamie " + nickname + " obecnie nie jest w żadnej grupie");
+        }
+
+        GroupResponse groupResponse = new GroupResponse(foundGroup.getGroupId(), foundGroup.getHostUser().getNickName(),
+                foundGroup.getGuestUser().getNickName(), foundGroup.getHostColor(), foundGroup.getGuestColor(), foundGroup.isRated(),
+                foundGroup.getTimePerRound().toSeconds());
+
+        return groupResponse;
     }
 }

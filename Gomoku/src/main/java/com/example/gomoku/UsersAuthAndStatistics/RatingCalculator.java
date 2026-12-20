@@ -1,13 +1,16 @@
 package com.example.gomoku.UsersAuthAndStatistics;
 
 import com.example.gomoku.GameCore.MatchResult;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 
+@Component
 public class RatingCalculator {
     private int kFactor;
     private Leaderboard leaderboard;
 
-    public RatingCalculator(int kFactor, Leaderboard leaderboard) {
+    public RatingCalculator(@Value("${gomoku.rating.k-factor:32}") int kFactor, Leaderboard leaderboard) {
         this.kFactor = kFactor;
         this.leaderboard = leaderboard;
     }

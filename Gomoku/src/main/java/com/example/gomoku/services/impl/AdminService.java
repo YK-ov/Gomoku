@@ -4,10 +4,7 @@ import com.example.gomoku.GameCore.MatchResult;
 import com.example.gomoku.Match.Match;
 import com.example.gomoku.Match.MatchListener;
 import com.example.gomoku.Match.SpectateManager;
-import com.example.gomoku.UsersAuthAndStatistics.Account;
-import com.example.gomoku.UsersAuthAndStatistics.Admin;
-import com.example.gomoku.UsersAuthAndStatistics.User;
-import com.example.gomoku.UsersAuthAndStatistics.UserState;
+import com.example.gomoku.UsersAuthAndStatistics.*;
 import com.example.gomoku.dto.AccountResponse;
 import com.example.gomoku.dto.ActiveMatchResponse;
 import com.example.gomoku.repositories.AccountRepository;
@@ -222,7 +219,7 @@ public class AdminService implements AdminServiceInterface {
             if (account instanceof User user){
                 if (user.getState() == UserState.Banned){
                     AccountResponse accountResponse = new AccountResponse(user.getNickName(), user.getRole(),
-                            user.getState().toString());
+                            user.getState().toString(), user.getActivity().toString());
 
                     bannedAccountsList.add(accountResponse);
                 }
@@ -240,7 +237,7 @@ public class AdminService implements AdminServiceInterface {
             if (account instanceof User user){
                 if (user.getState() == UserState.Active){
                     AccountResponse accountResponse = new AccountResponse(user.getNickName(), user.getRole(),
-                            user.getState().toString());
+                            user.getState().toString(), user.getActivity().toString());
 
                     activeAccountsList.add(accountResponse);
                 }
