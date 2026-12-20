@@ -1,6 +1,7 @@
 package com.example.gomoku.web;
 
 import com.example.gomoku.UsersAuthAndStatistics.Account;
+import com.example.gomoku.dto.AccountResponse;
 import com.example.gomoku.dto.LoginRequest;
 import com.example.gomoku.dto.LoginResponse;
 import com.example.gomoku.dto.RegisterRequest;
@@ -21,8 +22,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
-        Account account = authService.login(loginRequest.nickName(), loginRequest.password());
-        String token = authService.issueTokenFor(account.getNickName());
+        AccountResponse accountResponse = authService.login(loginRequest.nickName(), loginRequest.password());
+        String token = authService.issueTokenFor(accountResponse.nickname());
 
         return ResponseEntity.ok(new LoginResponse(token));
     }

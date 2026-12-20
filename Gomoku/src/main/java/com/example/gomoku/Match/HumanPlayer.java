@@ -22,4 +22,8 @@ public class HumanPlayer extends Player {
         return new Move(super.getColor(), new Position(x, y));
     }
 
+    @Override
+    public String displayName() {
+        return user.getNickName();
+    }
 }

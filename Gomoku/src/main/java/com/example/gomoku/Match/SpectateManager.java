@@ -105,4 +105,27 @@ public class SpectateManager implements MatchListener{
         return List.copyOf(activeMatches.values());
     }
 
+    public Match getMatchOfUser(Admin admin, User user) {
+        if (admin == null || user == null) {
+            throw new IllegalArgumentException("Nie znaleziono administratora lub użytkownika");
+        }
+
+        Match foundMatch = null;
+
+        for (Match match : activeMatches.values()) {
+            if (Objects.equals(match.whitePlayerNickname(), user.getNickName()) ||
+                    Objects.equals(match.blackPlayerNickname(), user.getNickName())){
+                foundMatch = match;
+
+                return foundMatch;
+            }
+        }
+
+        return foundMatch;
+    }
+
+    public Match getMatchById(String matchId) {
+        return activeMatches.get(matchId);
+    }
+
 }

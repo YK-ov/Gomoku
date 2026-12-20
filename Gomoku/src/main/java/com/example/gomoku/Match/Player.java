@@ -14,4 +14,6 @@ public abstract class Player {
         this.color = color;
     }
 
+    public abstract String displayName();
+
 }

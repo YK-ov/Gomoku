@@ -311,6 +311,38 @@ public abstract class Match {
         return null;
     }
 
+    public String whitePlayerNickname(){
+        Player whitePlayer = null;
+
+        for (Player player: playersInMatch) {
+            if (player.getColor() == ColorType.White){
+                whitePlayer = player;
+            }
+        }
+
+        if (whitePlayer == null){
+            return "";
+        }
+
+        return whitePlayer.displayName();
+    }
+
+    public String blackPlayerNickname(){
+        Player blackPlayer = null;
+
+        for (Player player: playersInMatch) {
+            if (player.getColor() == ColorType.Black){
+                blackPlayer = player;
+            }
+        }
+
+        if (blackPlayer == null){
+            return "";
+        }
+
+        return blackPlayer.displayName();
+    }
+
     public synchronized void switchTurn(Player player) {
         Player firstPlayer = playersInMatch.get(0);
         Player secondPlayer = playersInMatch.get(1);

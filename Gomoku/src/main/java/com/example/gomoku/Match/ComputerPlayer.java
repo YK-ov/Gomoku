@@ -39,4 +39,20 @@ public class ComputerPlayer extends Player {
         }
     }
 
+    @Override
+    public String displayName() {
+        String difficultyLabel = null;
+
+        if (difficulty == Difficulty.Easy){
+            difficultyLabel = "łatwy";
+        }
+        else if (difficulty == Difficulty.Medium){
+            difficultyLabel = "średni";
+        }
+        else if (difficulty == Difficulty.Hard){
+            difficultyLabel = "trudny";
+        }
+
+        return "Komputer (" + difficultyLabel + ")";
+    }
 }

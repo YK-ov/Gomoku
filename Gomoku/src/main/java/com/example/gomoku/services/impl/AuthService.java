@@ -2,6 +2,7 @@ package com.example.gomoku.services.impl;
 
 import com.example.gomoku.UsersAuthAndStatistics.Account;
 import com.example.gomoku.UsersAuthAndStatistics.User;
+import com.example.gomoku.dto.AccountResponse;
 import com.example.gomoku.repositories.AccountRepository;
 import com.example.gomoku.security.JwtService;
 import com.example.gomoku.services.AuthServiceInterface;
@@ -27,7 +28,7 @@ public class AuthService implements AuthServiceInterface {
     }
 
     @Override
-    public Account login(String nickName, String password) {
+    public AccountResponse login(String nickName, String password) {
         Optional<Account> accountFound = accountRepository.findByNickName(nickName);
 
         if (accountFound.isEmpty()){
@@ -42,11 +43,19 @@ public class AuthService implements AuthServiceInterface {
             throw new IllegalArgumentException("Niepoprawny nickname lub hasło");
         }
 
-        return accountFound.get();
+        String state = null;
+
+        if (accountFound.get() instanceof User user){
+            state = user.getState().toString();
+        }
+
+        AccountResponse response = new AccountResponse(accountFound.get().getNickName(), accountFound.get().getRole(), state);
+
+        return response;
     }
 
     @Override
-    public Account register(String nickName, String password) {
+    public AccountResponse register(String nickName, String password) {
         Optional<Account> foundAccount = accountRepository.findByNickName(nickName);
 
         if (foundAccount.isPresent()){
@@ -55,7 +64,9 @@ public class AuthService implements AuthServiceInterface {
 
         User user = new User(nickName, passwordEncoder.encode(password));
 
-        return accountRepository.save(user);
+        AccountResponse response = new AccountResponse(user.getNickName(), user.getRole(), user.getState().toString());
+
+        return response;
     }
 
     @Override
