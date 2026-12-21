@@ -13,7 +13,7 @@ public interface AdminServiceInterface {
     void ban(String adminNickname, String userNickname);
     void unban(String adminNickname, String userNickname);
     ActiveMatchResponse getMatchOf(String adminNickname, String userNickname);
-    void spectate(String adminNickname, String matchId, MatchListener listener);
+    void spectate(String adminNickname, String matchId);
     void stopSpectating(String adminNickname, String matchId);
     void terminateMatch(String adminNickname, String matchId);
     List<AccountResponse> getBannedAccounts();
