@@ -273,7 +273,7 @@ public abstract class Match {
             }
         }
 
-
+        afterMove();
     }
 
     public synchronized void forfeit(Player player) {

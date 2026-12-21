@@ -12,6 +12,7 @@ import com.example.gomoku.dto.MatchStartedResponse;
 import com.example.gomoku.repositories.AccountRepository;
 import com.example.gomoku.services.GroupServiceInterface;
 import com.example.gomoku.services.LobbyServiceInterface;
+import com.example.gomoku.services.MatchMakingServiceInterface;
 import com.example.gomoku.services.MatchServiceInterface;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -34,14 +35,16 @@ public class LobbyService implements LobbyServiceInterface {
     private final SimpMessagingTemplate messagingTemplate;
     private final MatchServiceInterface matchService;
     private final GroupServiceInterface groupService;
+    private final MatchMakingServiceInterface matchMakingService;
 
-    public LobbyService(Lobby lobby, AccountRepository accountRepository, SimpMessagingTemplate messagingTemplate, MatchServiceInterface matchService, GroupServiceInterface groupService) {
+    public LobbyService(Lobby lobby, AccountRepository accountRepository, SimpMessagingTemplate messagingTemplate, MatchServiceInterface matchService, GroupServiceInterface groupService, MatchMakingServiceInterface matchMakingService) {
         this.lobby = lobby;
         this.accountRepository = accountRepository;
         this.messagingTemplate = messagingTemplate;
 
         this.matchService = matchService;
         this.groupService = groupService;
+        this.matchMakingService = matchMakingService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -146,6 +149,9 @@ public class LobbyService implements LobbyServiceInterface {
                     if (group != null){
                         groupService.leaveGroup(user.getNickName(), group.groupId());
                     }
+                }
+                else if (userActivity == UserActivity.InQueue){
+                    matchMakingService.leaveQueue(user.getNickName());
                 }
             }
 

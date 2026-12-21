@@ -143,7 +143,7 @@ public class GroupService implements GroupServiceInterface {
         groupManager.registerGroup(group);
 
         GroupResponse groupResponse = new GroupResponse(group.getGroupId(), group.getHostUser().getNickName(), group.getGuestUser().getNickName(),
-        group.getHostColor(), group.getGuestColor(), group.isRated(), group.getTimePerRound().toSeconds());
+        group.getHostColor().toString(), group.getGuestColor().toString(), group.isRated(), group.getTimePerRound().toSeconds());
 
         messagingTemplate.convertAndSendToUser(inviter.getNickName(), "/queue/group", groupResponse);
         messagingTemplate.convertAndSendToUser(guestUser.getNickName(), "/queue/group", groupResponse);
@@ -182,7 +182,7 @@ public class GroupService implements GroupServiceInterface {
         }
 
         GroupResponse groupResponse = new GroupResponse(group.getGroupId(), group.getHostUser().getNickName(), group.getGuestUser().getNickName(),
-                group.getHostColor(), group.getGuestColor(), group.isRated(), group.getTimePerRound().toSeconds());
+                group.getHostColor().toString(), group.getGuestColor().toString(), group.isRated(), group.getTimePerRound().toSeconds());
 
         messagingTemplate.convertAndSendToUser(hostUser.getNickName(), "/queue/group", groupResponse);
     }
@@ -219,7 +219,7 @@ public class GroupService implements GroupServiceInterface {
         }
 
         GroupResponse groupResponse = new GroupResponse(group.getGroupId(), group.getHostUser().getNickName(), group.getGuestUser().getNickName(),
-                group.getHostColor(), group.getGuestColor(), group.isRated(), group.getTimePerRound().toSeconds());
+                group.getHostColor().toString(), group.getGuestColor().toString(), group.isRated(), group.getTimePerRound().toSeconds());
 
         messagingTemplate.convertAndSendToUser(hostUser.getNickName(), "/queue/group", groupResponse);
     }
@@ -252,7 +252,7 @@ public class GroupService implements GroupServiceInterface {
         }
 
         GroupResponse groupResponse = new GroupResponse(group.getGroupId(), group.getHostUser().getNickName(), group.getGuestUser().getNickName(),
-                group.getHostColor(), group.getGuestColor(), group.isRated(), group.getTimePerRound().toSeconds());
+                group.getHostColor().toString(), group.getGuestColor().toString(), group.isRated(), group.getTimePerRound().toSeconds());
 
         messagingTemplate.convertAndSendToUser(user.getNickName(), "/queue/group", groupResponse);
     }
@@ -391,7 +391,7 @@ public class GroupService implements GroupServiceInterface {
         }
 
         GroupResponse groupResponse = new GroupResponse(groupId, group.getHostUser().getNickName(), group.getGuestUser().getNickName(),
-                group.getHostColor(), group.getGuestColor(), group.isRated(), group.getTimePerRound().toSeconds());
+                group.getHostColor().toString(), group.getGuestColor().toString(), group.isRated(), group.getTimePerRound().toSeconds());
 
         return groupResponse;
     }
@@ -424,7 +424,7 @@ public class GroupService implements GroupServiceInterface {
         }
 
         GroupResponse groupResponse = new GroupResponse(foundGroup.getGroupId(), foundGroup.getHostUser().getNickName(),
-                foundGroup.getGuestUser().getNickName(), foundGroup.getHostColor(), foundGroup.getGuestColor(), foundGroup.isRated(),
+                foundGroup.getGuestUser().getNickName(), foundGroup.getHostColor().toString(), foundGroup.getGuestColor().toString(), foundGroup.isRated(),
                 foundGroup.getTimePerRound().toSeconds());
 
         return groupResponse;

@@ -3,9 +3,11 @@ package com.example.gomoku.Match;
 import com.example.gomoku.AI.Difficulty;
 import com.example.gomoku.GameCore.ColorType;
 import com.example.gomoku.UsersAuthAndStatistics.User;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
+@Component
 public class ComputerMatchMaker {
     private SpectateManager spectateManager;
 

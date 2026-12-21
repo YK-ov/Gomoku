@@ -6,8 +6,8 @@ public record GroupResponse(
         String groupId,
         String hostNickname,
         String guestNickname,
-        ColorType hostColor,
-        ColorType guestColor,
+        String hostColor,
+        String guestColor,
         boolean rated,
         long timePerRoundSeconds
 ) { }
