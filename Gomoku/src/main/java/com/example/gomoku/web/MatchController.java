@@ -29,7 +29,7 @@ public class MatchController {
         return ResponseEntity.accepted().build();
     }
 
-    @PostMapping("/current")
+    @GetMapping("/current")
     public ResponseEntity<MatchResponse> getCurrentMatch(Principal principal) {
         MatchResponse matchResponse = matchService.getCurrentMatch(principal.getName());
 

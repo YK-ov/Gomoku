@@ -1,6 +1,7 @@
 package com.example.gomoku.web;
 
 import com.example.gomoku.dto.SendMessageRequest;
+import com.example.gomoku.services.ChatServiceInterface;
 import com.example.gomoku.services.impl.ChatService;
 import org.springframework.messaging.handler.annotation.*;
 import org.springframework.messaging.simp.annotation.SendToUser;
@@ -10,9 +11,9 @@ import java.security.Principal;
 
 @Controller
 public class ChatController {
-    private final ChatService chatService;
+    private final ChatServiceInterface chatService;
 
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatServiceInterface chatService) {
         this.chatService = chatService;
     }
 
@@ -21,14 +22,14 @@ public class ChatController {
         chatService.sendToLobby(principal.getName(), request.text());
     }
 
-    @MessageMapping("/chat.group.{groupId}")
-    public void sendToMatch(@DestinationVariable String groupId, @Payload SendMessageRequest request, Principal principal) {
-        chatService.sendToMatch(principal.getName(), groupId, request.text());
+    @MessageMapping("/chat.group.{matchId}")
+    public void sendToMatch(@DestinationVariable String matchId, @Payload SendMessageRequest request, Principal principal) {
+        chatService.sendToMatch(principal.getName(), matchId, request.text());
     }
 
-    @MessageMapping("/chat.match.{matchId}")
-    public void sendToGroup(@DestinationVariable String matchId, @Payload SendMessageRequest request, Principal principal) {
-        chatService.sendToGroup(principal.getName(), matchId, request.text());
+    @MessageMapping("/chat.match.{groupId}")
+    public void sendToGroup(@DestinationVariable String groupId, @Payload SendMessageRequest request, Principal principal) {
+        chatService.sendToGroup(principal.getName(), groupId, request.text());
     }
 
     @MessageMapping("/chat.whisper.{receiverNickname}")
