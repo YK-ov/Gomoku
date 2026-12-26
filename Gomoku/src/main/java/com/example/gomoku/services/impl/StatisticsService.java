@@ -4,6 +4,7 @@ import com.example.gomoku.GameCore.ColorType;
 import com.example.gomoku.GameCore.MatchResult;
 import com.example.gomoku.Match.Match;
 import com.example.gomoku.UsersAuthAndStatistics.*;
+import com.example.gomoku.dto.MatchRecordResponse;
 import com.example.gomoku.dto.StatisticsResponse;
 import com.example.gomoku.repositories.AccountRepository;
 import com.example.gomoku.repositories.MatchRecordRepository;
@@ -92,7 +93,7 @@ public class StatisticsService implements StatisticsServiceInterface {
 
     @Transactional(readOnly = true)
     @Override
-    public List<MatchRecord> getMatchHistory(String nickname, int page, int size) {
+    public List<MatchRecordResponse> getMatchHistory(String nickname, int page, int size) {
         if (page < 0 || size <= 0 || size > maxPageSize){
             throw new IllegalArgumentException("Niepoprwany numer lub rozmiar strony");
         }
@@ -107,7 +108,19 @@ public class StatisticsService implements StatisticsServiceInterface {
             throw new IllegalArgumentException("Konto o nicknamie " + nickname + " nie jest graczem");
         }
 
-        return matchRecordRepository.findHistoryOf(user, page, size);
+        List<MatchRecord> matchRecords = matchRecordRepository.findHistoryOf(user, page, size);
+        List<MatchRecordResponse> matchRecordResponses = new ArrayList<>();
+
+        for (MatchRecord matchRecord: matchRecords){
+            MatchRecordResponse matchRecordResponse = new MatchRecordResponse(matchRecord.getMatchId(), matchRecord.getWhite().getNickName(),
+                    matchRecord.getBlack().getNickName(), matchRecord.getResult().toString(), matchRecord.getRatingChangeWhite(),
+                    matchRecord.getRatingChangeBlack(), matchRecord.getMoves().size(), matchRecord.getStartedAt(), matchRecord.getEndedAt(),
+                    matchRecord.getEndReason().toString());
+
+            matchRecordResponses.add(matchRecordResponse);
+        }
+
+        return matchRecordResponses;
     }
 
     @Transactional

@@ -5,7 +5,7 @@ import com.example.gomoku.dto.AccountResponse;
 import com.example.gomoku.dto.LoginRequest;
 import com.example.gomoku.dto.LoginResponse;
 import com.example.gomoku.dto.RegisterRequest;
-import com.example.gomoku.services.impl.AuthService;
+import com.example.gomoku.services.AuthServiceInterface;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    private final AuthService authService;
+    private final AuthServiceInterface authService;
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {

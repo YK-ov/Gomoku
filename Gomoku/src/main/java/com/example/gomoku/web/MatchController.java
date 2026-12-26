@@ -7,6 +7,7 @@ import com.example.gomoku.Match.Match;
 import com.example.gomoku.dto.ComputerMatchRequest;
 import com.example.gomoku.dto.MatchResponse;
 import com.example.gomoku.dto.MoveRequest;
+import com.example.gomoku.services.MatchServiceInterface;
 import com.example.gomoku.services.impl.MatchService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,12 +15,12 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 
 @RestController
-@RequestMapping("api/matches")
+@RequestMapping("/api/matches")
 public class MatchController {
-    private final MatchService matchService;
+    private final MatchServiceInterface matchService;
 
 
-    public MatchController(MatchService matchService) {
+    public MatchController(MatchServiceInterface matchService) {
         this.matchService = matchService;
     }
 
@@ -34,7 +35,7 @@ public class MatchController {
         MatchResponse matchResponse = matchService.getCurrentMatch(principal.getName());
 
         if (matchResponse == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.noContent().build();
         }
 
         return ResponseEntity.ok(matchResponse);

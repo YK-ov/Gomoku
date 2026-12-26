@@ -45,7 +45,7 @@ public class MatchService implements MatchServiceInterface {
 
 
     @Override
-    public void startComputerMatch(String nickName, Difficulty difficulty, ColorType userColor) {
+    public synchronized void startComputerMatch(String nickName, Difficulty difficulty, ColorType userColor) {
         Account account = lobby.getActiveAccountsBoard().getAccountByNickname(nickName);
 
         if (account == null) {
@@ -75,7 +75,7 @@ public class MatchService implements MatchServiceInterface {
                 MatchEventResponse event = new MatchEventResponse("MOVE", match.getMatchId(), move.getColor().toString(),
                         move.getPosition().getXCoordinate(), move.getPosition().getYCoordinate(), null, null);
 
-                messagingTemplate.convertAndSend("/topic/match" + match.getMatchId(), event);
+                messagingTemplate.convertAndSend("/topic/match/" + match.getMatchId(), event);
             }
 
             @Override
